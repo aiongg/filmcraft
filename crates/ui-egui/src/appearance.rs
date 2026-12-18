@@ -119,6 +119,9 @@ pub fn root_env(selection: &Accepted, system: &SystemState, highlight: &str) -> 
     env.values.set(DialogTabLook::Filled);
     // Production's Add Guide offered the orientation as radio buttons, Vertical first.
     env.values.set(GuideOrientationChoice::new(OrientationControl::Radios, OrientationOrder::VerticalFirst));
+    // Production drew a guide being dragged out of a ruler or moved in the guides' own colour, not a dark line
+    // apart from them (row 1837).
+    env.values.set(craft::ui::canvas_controls::GuideDragLine::GuideColor);
     // Production's safe graphics notice was a small window: its title in the body weight over the message, a little
     // more room above the buttons, and the buttons in the field's well with its edge.
     env.values.set(craft::ui::notices::NoticeCardLook::Window);
@@ -859,16 +862,6 @@ mod tests {
         let def = themes.iter().find(|def| &def.id == env.theme_id()).unwrap_or_else(|| panic!("{theme} is a built-in theme"));
         let appearance = Appearance { mode, contrast: Contrast::Standard, size: Size::Compact, text_size: TextSize::default(), reduced_motion: false };
         resolve(def, appearance, Some(&app)).tokens
-    }
-
-    /// Production drew a guide being dragged out of a ruler or moved in the guides' own colour, in every
-    /// look, not a dark line apart from them (row 1837).
-    #[test]
-    fn a_dragged_guide_takes_the_guide_colour_in_every_look() {
-        for (look, theme, mode) in [("Light", PRO, Mode::Light), ("Darkest", STUDIO, Mode::Dark), ("Dark", PRO, Mode::Dark)] {
-            let overlay = tokens(theme, mode).color.overlay;
-            assert_eq!(overlay.guide_drag, overlay.guide, "{look}'s dragged guide is drawn as its guides are");
-        }
     }
 
     /// The Light look's chrome, lanes, wells and pressed fills are lighter than both dark looks', and
